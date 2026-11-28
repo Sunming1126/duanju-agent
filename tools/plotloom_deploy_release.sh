@@ -344,9 +344,17 @@ import sqlite3, sys
 with sqlite3.connect('file:' + sys.argv[2] + '?mode=ro', uri=True) as before, sqlite3.connect('file:' + sys.argv[1] + '?mode=ro', uri=True) as after:
     existing = {r[0] for r in before.execute('SELECT id FROM studio_accounts')}
     lifetime = {r[0] for r in after.execute('SELECT account_id FROM studio_lifetime_memberships')}
-    assert existing <= lifetime, 'Existing accounts missing permanent VIP'
+    migrated_before = before.execute("SELECT 1 FROM studio_identity_state WHERE name='membership_lifetime_existing_v1'").fetchone()
+    required = ({r[0] for r in before.execute('SELECT account_id FROM studio_lifetime_memberships')}
+                if migrated_before else existing)
+    assert required <= lifetime, 'Previously granted permanent VIP missing'
+    assert existing <= {r[0] for r in after.execute('SELECT id FROM studio_accounts')}, 'Existing accounts missing'
+    if migrated_before:
+        old_grants = before.execute('SELECT * FROM studio_lifetime_memberships ORDER BY account_id').fetchall()
+        new_grants = after.execute('SELECT * FROM studio_lifetime_memberships ORDER BY account_id').fetchall()
+        assert all(row in new_grants for row in old_grants), 'Existing permanent VIP grant changed'
     assert after.execute('PRAGMA quick_check').fetchone()[0] == 'ok'
-    print('Existing account permanent VIP migration verified:', len(existing))
+    print('Existing accounts and original permanent VIP preserved:', len(existing), len(required))
 PY
 for service in "${services[@]}"; do systemctl is-active --quiet "$service"; done
 test "$(systemctl show duanju-agent -p MainPID --value)" = "$legacy_pid"
