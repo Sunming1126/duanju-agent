@@ -1,6 +1,6 @@
 # 临时免登录体验
 
-当前源码默认开放免登录创作。服务端环境变量 `PLOTLOOM_REQUIRE_LOGIN=true` 可恢复原登录与会员限制；省略或设为 `false` 时，两处限制均暂停。API 与 worker 必须使用相同配置，恢复限制需同时重启两者。前端从 session 的 `creation_login_required` 获取实际策略，不依赖另一个构建开关。2026-11-28已发布到jubencn.onesay.top，运行源码70e93807。
+当前源码默认开放免登录创作。服务端环境变量 `PLOTLOOM_REQUIRE_LOGIN=true` 可恢复原登录与会员限制；省略或设为 `false` 时，两处限制均暂停。API 与 worker 必须使用相同配置，恢复限制需同时重启两者。前端从 session 的 `creation_login_required` 获取实际策略，不依赖另一个构建开关。2026-11-28已发布到jubencn.onesay.top，当前运行源码2b5e6d0d（首页与教程更新，免登录行为保持）。
 
 - 访客先通过 `/api/studio/session` 建立随机 HttpOnly Cookie 空间，再进行小说、剧本、世界、灵感、生成、采纳和导入导出。
 - 数据归属、请求键和草稿仍按空间隔离；不接受空间编号或请求头替代 Cookie，跨空间记录返回 404，跨站写入拒绝。队列容量、公平调度和限流保持。

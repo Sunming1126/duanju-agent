@@ -426,3 +426,13 @@ powershell -NoProfile -File .\tools\deploy_plotloom.ps1
 - 公网两访客无需登录的独立空间、跨空间404/跨站403/旧空间409/无Cookie401通过；仅一次原创小说生成476字符、采纳/读回/备份完成，精确删除本轮QA作品和任务，访客空空间保留。朋友审稿未合入，无浏览器视觉或长篇质量验收。
 - 首次原流程在生产npm ci触发global OOM退出137，恢复后实核仍15GiB可用，非磁盘满；旧版未切换。轻量首轮因过时的“所有现有账号永久VIP”断言回滚，未覆盖数据；修正为尊重首次迁移截止及保留原权益后最终成功。没有重启整机、修改Nginx/systemd永久配置或其他项目。
 - 如需回滚，先确认current与备份情况，仅切回上述172d36f1并重启Plotloom三服务，保留shared/data，不能用旧数据库覆盖新作品。回滚会恢复原登录/会员限制，访客稿件仍留原独立空间，后续用兼容修复版本恢复访问。
+
+
+### 2026-11-28 首页精简与新版官方教程
+
+- 已发布运行提交2b5e6d0d4a175251f33fce69a8117ebe05a68667至 `/opt/plotloom-cn/releases/20261128T120835Z-inspiration-2b5e6d0d`，previous `/opt/plotloom-cn/releases/20261128T113311Z-inspiration-70e93807`；备份 `/opt/plotloom-cn/backups/studio-20261128T120835Z-inspiration.sqlite3`（0600），日志 `/tmp/plotloom-tutorial-20261128-publish.log`。
+- 首页移除说明文字和页头创作空间标签；/tutorial分别覆盖小说、剧本的五页流程与共通的生成/保存/停止继续/备份恢复，五种界面语言齐全。后端源码树与上一版完全一致，没有改模型或隔离策略。
+- 本机Linux127前端/lint/类型/webpack及五语React SSR通过；服务器188后端、源码/预构建哈希、备份/空闲队列/切换、页面/样例/下载/私有边界/账号原权益验证通过，DEPLOYMENT_OK，29.078秒。生产继续只导入预构建，发布单元MemoryMax512MiB/MemoryHigh384MiB，不安装或编译。
+- 源码ZIP SHA256 `1863011f4418fa26559adb34b74f72d9960078ad13f3eea543a701d1416e7d98`；Linux预构建 `c2d4da53c13d6e50d434293207131af4f72a6ba649ca37c787c285f3d3851c60`；runner `6efb6f3690d1c97644500b9748cb4dfb196535f4f6fd1640c5518fdb6e606dd0`。为慢速传输仅发送源码差异和约3MB产物，完整源码与产物SHA校验保持。
+- 公网五语首页/教程10页200、删除文字无可见残留、两类各五步和目录/创作链接正确，英/阿无中文残留。backups/tutorial-20261128-live-audit.json为ok：十表原记录全行保持22/15/50/0/18/34/3/0/2/2，私有配置SHA/0600保持，其他33服务PID均不变，旧站1948834保持，专用三服务active。没有模型调用、用户作品修改或浏览器人工视觉验收。
+- 必须保留previous70e93807及其依赖来源172d36f1：新node_modules通过链接复用原依赖。回滚仅切程序回70e93807并重启本项目三服务，保留shared/data，不恢复旧数据库覆盖新作品。
