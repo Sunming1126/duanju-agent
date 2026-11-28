@@ -1,4 +1,4 @@
-param([string]$Server = "duanju-server", [switch]$PrepareOnly)
+param([string]$Server = "duanju-server", [switch]$PrepareOnly, [string]$PrebuiltArchive)
 
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -13,6 +13,7 @@ function Invoke-Checked {
 
 # Uses the operator's ordinary terminal permissions and existing SSH credentials.
 # Do not upload keys, local configuration, ignored files, or local work databases.
+if (-not $PrepareOnly -and -not (Test-Path -LiteralPath $PrebuiltArchive -PathType Leaf)) { throw "Provide a verified Linux build via -PrebuiltArchive; production builds are disabled." }
 if (-not $PrepareOnly) {
     Invoke-Checked -Program "ssh" -Arguments @("-o", "BatchMode=yes", "-o", "ConnectTimeout=10", $Server, "true")
     Invoke-Checked -Program "python" -Arguments @("tools/collab_sync.py", "finish", "-m", "sync approved Plotloom deployment")
@@ -67,8 +68,11 @@ if ($PrepareOnly) {
     Write-Host "PREPARED_ONLY archive=$archive runner=$releaseRunner; server was not contacted or changed."
     return
 }
+$prebuiltHash = (Get-FileHash -LiteralPath $PrebuiltArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+$remotePrebuilt = "/tmp/$bundleName-prebuilt.tar.gz"
+Invoke-Checked -Program "scp" -Arguments @("-o", "BatchMode=yes", $PrebuiltArchive, "${Server}:$remotePrebuilt")
 Invoke-Checked -Program "scp" -Arguments @("-o", "BatchMode=yes", $archive, "${Server}:$remoteArchive")
 Invoke-Checked -Program "scp" -Arguments @("-o", "BatchMode=yes", $releaseRunner, "${Server}:$remoteRunner")
-$remoteCommand = "cd /tmp && test `"`$(sha256sum $remoteArchive | cut -d' ' -f1)`" = $archiveHash && test `"`$(sha256sum $remoteRunner | cut -d' ' -f1)`" = $runnerHash && sudo -n bash $remoteRunner $remoteArchive $sourceCommit"
+$remoteCommand = "cd /tmp && test `"`$(sha256sum $remoteArchive | cut -d' ' -f1)`" = $archiveHash && test `"`$(sha256sum $remoteRunner | cut -d' ' -f1)`" = $runnerHash && sudo -n env PLOTLOOM_PREBUILT_ARCHIVE=$remotePrebuilt PLOTLOOM_PREBUILT_SHA256=$prebuiltHash bash $remoteRunner $remoteArchive $sourceCommit"
 Invoke-Checked -Program "ssh" -Arguments @("-o", "BatchMode=yes", "-o", "ConnectTimeout=10", $Server, $remoteCommand)
 Write-Host "Deployment checks passed. Open https://jubencn.onesay.top/studio/scripts/new or /studio/novels/new."

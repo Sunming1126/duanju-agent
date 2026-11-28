@@ -6,6 +6,8 @@ archive=${1:?source archive required}
 source_commit=${2:?source commit required}
 [[ "$source_commit" =~ ^[a-f0-9]{40}$ ]] || exit 2
 [[ "$archive" == /tmp/plotloom-*.zip && -f "$archive" ]] || exit 2
+test -f "${PLOTLOOM_PREBUILT_ARCHIVE:-}" || { echo 'A verified Linux prebuilt archive is required; production npm install/build is disabled.' >&2; exit 2; }
+[[ "${PLOTLOOM_PREBUILT_SHA256:-}" =~ ^[a-f0-9]{64}$ ]] || exit 2
 [[ $(id -u) == 0 ]] || { echo 'Run through sudo.' >&2; exit 2; }
 
 base=/opt/plotloom-cn
@@ -168,10 +170,9 @@ if [[ -f "$release/tests/test_studio_auth.py" ]]; then
 fi
 
 cd "$release/ai-website-cloner-template"
-runuser -u plotloom-cn -- env PATH="$PATH" npm ci --no-audit --no-fund
-runuser -u plotloom-cn -- env PATH="$PATH" npm run lint
-runuser -u plotloom-cn -- env PATH="$PATH" node --test scripts/samples.test.mjs scripts/workflow.test.mjs scripts/outline.test.mjs scripts/project.test.mjs scripts/space.test.mjs scripts/account.test.mjs scripts/i18n.test.mjs scripts/creation-access.test.mjs
-runuser -u plotloom-cn -- env PATH="$PATH" DUANJU_BACKEND_URL="$build_backend" NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=1024 npm run build -- --webpack
+test "$build_backend" = http://127.0.0.1:8766
+"$python" "$release/tools/install_plotloom_prebuilt.py" "$PLOTLOOM_PREBUILT_ARCHIVE" "$PLOTLOOM_PREBUILT_SHA256" "$source_commit" "$PWD" "$old/ai-website-cloner-template"
+chown -hR plotloom-cn:plotloom-cn "$release"
 grep -R -q 'inspiration-flow' .next/static/chunks
 test "$(readlink -f "$base/current")" = "$old"
 

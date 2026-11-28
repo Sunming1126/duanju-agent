@@ -1,5 +1,18 @@
 # Plotloom 中文版发布记录
 
+## 2026-11-28 起：生产机禁止安装和构建
+
+目标站为 **jubencn.onesay.top**；用户曾临时记成juben，已澄清。只管理Plotloom的api/worker/web服务。
+
+内核证实本轮生产npm ci因global OOM退出137；磁盘仍15GiB可用。今后发布器必须传入经过验证的Linux预构建包，不再在生产机执行npm安装、lint或Next构建。不要通过重试原脚本、停止其他项目或修改全局swap来绕过资源不足。
+
+1. 从明确Git提交导出源码ZIP，在本机WSL/独立Linux构建机使用Node24运行 `tools/build_plotloom_linux.sh <源码ZIP> <完整提交号> <输出tar.gz>`。输入只含Git源码，不含.env/密钥/运行数据。脚本会安装锁定依赖、lint、前端回归、构建8766代理，并输出产物SHA。
+2. `tools/deploy_plotloom.ps1 -PrebuiltArchive <tar.gz>` 校验并上传源码与构建包；网络缓慢时可以按完整文件SHA清单复用服务器相同文件重建ZIP，整包SHA必须一致。
+3. 发布器逐项核对提交、Linux/x64/Node24、代理地址、源码与产物SHA，并要求现有package/lock与新版本完全一致，才能复用旧release的node_modules。依赖有变时拒绝发布，应在独立构建环境准备完整对应依赖，而不是在生产机安装。
+4. 新版node_modules链接旧版已验证依赖，因此旧release及该依赖目录必须保留，不可清理。数据库备份/空闲队列/原子切换/旧数据与公开边界验证继续执行，失败保留数据并尝试回退程序。
+
+当前本节记录发布方式修正；实际上线版本与验收结果待完成后追加。
+
 ## 2026-11-03 历史发布目录清理完成
 
 - 用户明确批准清理盘点出的53份目录；原56个release现仅保留3份：`20261103T070754Z-inspiration-f994b077`（current）、`20261103T050110Z-inspiration-6e54a59d`（首选回滚）、`20261103T034335Z-inspiration-fcd483ad`（第二回滚）。没有发布最新Git中的台湾功能，也没有改动current。
