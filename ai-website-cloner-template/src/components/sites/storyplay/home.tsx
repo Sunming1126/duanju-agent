@@ -51,7 +51,6 @@ export function StoryplayHome() {
         <section className="hero">
           <h2>{ui("短剧与小说创作平台")}</h2>
           <h1>{ui("让AI辅助故事创作者成为超级个体")}</h1>
-          <p>{ui("从故事设定到正文，让灵感逐步成稿")}</p>
           <Link href="/workspace" className="pill light hero-cta">
             {ui(" 立即体验 ")}</Link>
           <div className="hero-tools" aria-label={ui("主要创作功能")}>

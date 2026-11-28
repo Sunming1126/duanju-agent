@@ -18,7 +18,6 @@ export function Logo() {
 export function Header({ workspace = false }: { workspace?: boolean }) {
   const ui = useUI();
   return <header className="site-header"><div className="header-inner"><Logo />
-    <span className="preview-badge">{ui("中文创作空间")}</span>
     <nav aria-label={ui("主导航")}>
       {workspace ? <Link href="/" className="pill light"><ArrowLeft size={14} /> {ui(" 返回首页")}</Link> : <>
         <Link href="/samples" className="text-link header-samples-link">{ui("官方样例")}</Link>
