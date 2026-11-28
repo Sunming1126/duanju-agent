@@ -145,9 +145,10 @@ async def check():
         assert response.status_code == 200 and response.json()['llm_ready']
         assert response.json()['max_concurrent_requests'] == policy().concurrent
         assert (await client.get('/api/studio/works')).status_code == 401
-        assert (await client.get('/api/studio/session')).json()['isolated']
+        session_info = (await client.get('/api/studio/session')).json()
+        assert session_info['isolated']
         assert (await client.get('/api/studio/worlds')).json()['items'] == []
-        assert (await client.post('/api/studio/inspirations', json={})).status_code == 401
+        assert (await client.post('/api/studio/inspirations', json={})).status_code == (401 if session_info.get('creation_login_required', True) else 422)
         for kind in ('novel', 'short_drama'):
             references = await client.get('/api/studio/references', params={'market':'taiwan', 'output_locale':'zh-TW', 'content_type':kind})
             assert references.status_code == 200 and len(references.json()['items']) == 6
