@@ -9,6 +9,7 @@ from studio_test_scope import sign_in_browser
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("PLOTLOOM_REQUIRE_LOGIN", "true")
     monkeypatch.setattr(studio_api, 'store', StudioStore(tmp_path/'login.sqlite3'))
     return TestClient(studio_main.app, base_url='https://testserver')
 

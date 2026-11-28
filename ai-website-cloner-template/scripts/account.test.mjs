@@ -175,3 +175,10 @@ test('legacy recovery retains failed input and clears it after a successful expl
   assert.equal(nodes(h.render(AccountSettings, props)).find(node => node.props?.id === 'legacy-recovery-code').props.value, '');
   assert.equal(calls[0].path, '/studio/session/claim-legacy'); assert.deepEqual(JSON.parse(calls[0].init.body), { code: 'x'.repeat(30) });
 });
+
+test('guest preview hides login and purchase panels while preserving space and backups',()=>{
+  const { AccountSettings } = loader()('components/studio/account-page.tsx');
+  const html=renderToStaticMarkup(React.createElement(AccountSettings,{space:{...space,user:null,creation_login_required:false},onUserChanged(){}}));
+  assert.doesNotMatch(html,/id="login-email"|id="login-code"|Google 登录|Plotloom 会员|登录后，在不同设备/);
+  for(const label of ['当前为浏览器独立空间','作品备份与导入','世界库管理']) assert.ok(html.includes(label),label);
+});

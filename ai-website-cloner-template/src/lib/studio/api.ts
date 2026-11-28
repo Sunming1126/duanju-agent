@@ -115,7 +115,7 @@ export type WorldPackage = {
 };
 
 export type StudioUser = { id: string; email: string; name: string; avatar_url?: string | null };
-export type StudioSpace = { space_id: string; isolated: boolean; legacy_access: boolean; user?: StudioUser | null };
+export type StudioSpace = { space_id: string; isolated: boolean; legacy_access: boolean; user?: StudioUser | null; creation_login_required?: boolean };
 let spaceRequest: Promise<StudioSpace> | undefined;
 let spaceId: string | undefined;
 let signedIn = false;

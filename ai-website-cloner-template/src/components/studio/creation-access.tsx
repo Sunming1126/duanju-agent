@@ -25,7 +25,7 @@ export function CreationAccess() {
   const authenticated = useRef(false);
   useEffect(() => {
     let disposed = false;
-    const refresh = () => { void verifiedSession().then(space => { if (!disposed) authenticated.current = !!space.user; }).catch(() => { authenticated.current = false; }); };
+    const refresh = () => { void verifiedSession().then(space => { if (!disposed) authenticated.current = space.creation_login_required === false || !!space.user; }).catch(() => { authenticated.current = false; }); };
     const requestLogin = (event: Event) => {
       authenticated.current = false;
       const href = (event as CustomEvent<string>).detail || window.location.href;
@@ -39,8 +39,8 @@ export function CreationAccess() {
       event.preventDefault(); event.stopPropagation();
       void verifiedSession().then(space => {
         if (disposed) return;
-        authenticated.current = !!space.user;
-        if (space.user) window.location.assign(href);
+        authenticated.current = space.creation_login_required === false || !!space.user;
+        if (authenticated.current) window.location.assign(href);
         else if (document.getElementById("account-login")) window.location.assign(href);
         else setDestination(href);
       }).catch(() => { if (!disposed) setDestination(href); });
@@ -69,8 +69,9 @@ export function CreationGuard({ children }: { children: ReactNode }) {
     let disposed = false;
     void verifiedSession().then(space => {
       if (disposed) return;
-      setAllowed(!!space.user); setChecked(true);
-      if (!space.user) window.dispatchEvent(new CustomEvent(loginRequiredEvent, { detail: window.location.href }));
+      const canCreate = space.creation_login_required === false || !!space.user;
+      setAllowed(canCreate); setChecked(true);
+      if (!canCreate) window.dispatchEvent(new CustomEvent(loginRequiredEvent, { detail: window.location.href }));
     }).catch(() => { if (!disposed) { setError(true); setChecked(true); } });
     return () => { disposed = true; };
   }, []);

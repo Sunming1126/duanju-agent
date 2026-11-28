@@ -24,7 +24,7 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => { void ensureStudioSpace().then(setSpace).catch(() => setFailed(true)); }, []);
-  if (space?.user || (!space && !failed)) return null;
+  if (space?.creation_login_required === false || space?.user || (!space && !failed)) return null;
   return <>
     <button className={`pill light ${styles.trigger}`} onClick={() => {
       const inline = document.getElementById("account-login");

@@ -16,6 +16,9 @@ from agent.studio_store import StudioStore
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
+    monkeypatch.setenv("PLOTLOOM_REQUIRE_LOGIN", "true")
+    monkeypatch.setattr(studio_api.llm, '_refresh_config', lambda: None)
+    monkeypatch.setattr(studio_api.llm, 'API_KEY', 'offline-only')
     store = StudioStore(tmp_path / 'member.sqlite3')
     monkeypatch.setattr(studio_api, 'store', store)
     client = TestClient(studio_main.app, base_url='https://testserver')

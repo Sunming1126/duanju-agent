@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from .studio_access import login_required
 
 actor = ContextVar("studio_owner", default=None)
 COOKIE = "plotloom_space"
@@ -138,7 +139,7 @@ def session(request: Request, response: Response):
         secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").split(",")[0].strip() == "https"
         response.set_cookie(COOKIE, token, max_age=31536000, httponly=True, secure=secure, samesite="lax", path="/")
     response.headers["Cache-Control"] = "no-store, private"
-    return {"space_id": identity["id"], "isolated": True, "legacy_access": bool(identity["legacy_access"]), "user": identity.get("user")}
+    return {"space_id": identity["id"], "isolated": True, "legacy_access": bool(identity["legacy_access"]), "user": identity.get("user"), "creation_login_required": login_required()}
 
 
 def request_identity(request):
@@ -173,13 +174,13 @@ async def require_identity(request: Request):
     writing_paths = ("/api/studio/works", "/api/studio/worlds", "/api/studio/jobs", "/api/studio/inspirations", "/api/studio/inspiration-jobs")
     writing = any(path == prefix or path.startswith(prefix + "/") for prefix in writing_paths)
     needs_login = request.method not in {"GET", "HEAD", "OPTIONS"} and (writing or path.startswith("/api/studio/history/"))
-    if needs_login and not (identity and identity.get("user")):
+    if login_required() and needs_login and not (identity and identity.get("user")):
         raise HTTPException(401, "请先登录后使用小说或剧本创作。")
     if not identity:
         raise HTTPException(401, "独立创作空间尚未建立或已失效，请刷新页面")
     # Stopping a running job remains available after expiry, to protect user data.
     member_action = needs_login and not (path.startswith('/api/studio/jobs/') and path.endswith('/stop'))
-    if member_action:
+    if login_required() and member_action:
         from .studio_membership import REQUIRED, active_for_space
         if not active_for_space(service().store, identity['id']):
             raise HTTPException(402, REQUIRED)

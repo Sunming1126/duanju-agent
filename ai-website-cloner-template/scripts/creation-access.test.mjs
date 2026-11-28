@@ -29,7 +29,7 @@ test('membership-required event opens a purchase-information prompt', async()=>{
     assert.equal(h.render(h.CreationAccess),null);
   }finally{h.restore();}
 });
-function harness(user=null, url='https://plotloom.test/', known=false) {
+function harness(user=null, url='https://plotloom.test/', known=false, guestPreview=false) {
   let states=[], refs=[];
   const stores=new Map(), effects=[], handlers={}, calls=[], visits=[];
   let stateIndex=0,refIndex=0;
@@ -39,7 +39,7 @@ function harness(user=null, url='https://plotloom.test/', known=false) {
   globalThis.window={location:{href:url,origin:'https://plotloom.test',assign:href=>visits.push(href)},addEventListener:(event,fn)=>handlers[event]=fn,removeEventListener(){},dispatchEvent:event=>handlers[event.type]?.(event)};
   globalThis.document={addEventListener:(event,fn)=>handlers[event]=fn,removeEventListener(){},getElementById:()=>null};
   const hooks={...React,useState(initial){const slots=states,index=stateIndex++;if(!(index in slots))slots[index]=typeof initial==='function'?initial():initial;return [slots[index],value=>slots[index]=value];},useRef(initial){return refs[refIndex++] ||= {current:initial};},useEffect(fn){effects.push(fn);}};
-  const mod=load('components/studio/creation-access.tsx',{'react':hooks,'@/lib/i18n/provider':{useUI:()=>value=>value},'@/lib/studio/api':{hasKnownStudioAccount:()=>known,ensureStudioSpace:async()=>{},backendRequest:async path=>{calls.push(path);return {space_id:'test',user};}},'@/components/sites/storyplay/shared':{Header:()=>null},'./navigation':{StudioNav:()=>null},'@/lib/studio/creation-access':config,'./account-menu':{LoginDialog:()=>null},'next/navigation':{useRouter:()=>({replace:href=>visits.push(href)})}});
+  const mod=load('components/studio/creation-access.tsx',{'react':hooks,'@/lib/i18n/provider':{useUI:()=>value=>value},'@/lib/studio/api':{hasKnownStudioAccount:()=>known,ensureStudioSpace:async()=>{},backendRequest:async path=>{calls.push(path);return {space_id:'test',user,creation_login_required:!guestPreview};}},'@/components/sites/storyplay/shared':{Header:()=>null},'./navigation':{StudioNav:()=>null},'@/lib/studio/creation-access':config,'./account-menu':{LoginDialog:()=>null},'next/navigation':{useRouter:()=>({replace:href=>visits.push(href)})}});
   return {...mod,calls,visits,handlers,render(component,props){if(!stores.has(component))stores.set(component,{states:[],refs:[]});({states,refs}=stores.get(component));stateIndex=0;refIndex=0;return component(props);},mount(){for(const fn of effects.splice(0))fn();},click(path){let prevented=false,stopped=false;handlers.click({target:new Element(path),preventDefault(){prevented=true;},stopPropagation(){stopped=true;}});return ()=>({prevented,stopped});},restore(){Object.assign(globalThis,saved);}};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -93,4 +93,14 @@ test('direct editor visits hide children until verified and guests request login
     assert.notEqual(signed.render(signed.CreationGuard,{children:'EDITOR'}),'EDITOR');signed.mount();await flush();
     assert.equal(signed.render(signed.CreationGuard,{children:'EDITOR'}),'EDITOR');
   }finally{signed.restore();}
+});
+
+test('guest preview opens creation without login after verifying the isolated space',async()=>{
+  const h=harness(null,undefined,false,true);try{
+    h.render(h.CreationAccess);h.mount();await flush();
+    assert.deepEqual(h.click('https://plotloom.test/studio/novels/new')(),{prevented:false,stopped:false});
+    h.render(h.CreationGuard,{children:'EDITOR'});h.mount();await flush();
+    assert.equal(h.render(h.CreationGuard,{children:'EDITOR'}),'EDITOR');
+    assert.equal(h.render(h.CreationAccess),null);
+  }finally{h.restore();}
 });

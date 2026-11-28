@@ -8,6 +8,7 @@ from .studio_inspiration import InspirationStore, execute as execute_inspiration
 from .studio_queue import next_job, records, policy
 from .llm_transport import worker_connections
 from .studio_membership import REQUIRED, active_for_space
+from .studio_access import login_required
 
 
 def lock_worker(path):
@@ -47,7 +48,7 @@ def claim_next(jobs, inspirations):
 async def run_claimed(jobs, inspirations, claimed, *, single_step=True):
     kind, job = claimed
     try:
-        if not active_for_space(jobs.store, job.get('owner_id')):
+        if login_required() and not active_for_space(jobs.store, job.get('owner_id')):
             if kind == 'inspiration':
                 inspirations.finish(job['id'], error=REQUIRED)
             else:

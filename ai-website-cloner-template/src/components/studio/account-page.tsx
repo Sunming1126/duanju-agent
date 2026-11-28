@@ -86,7 +86,7 @@ export function AccountSettings({ space, onUserChanged }: { space: StudioSpace; 
       </div>
       <div className={styles.identity}><div className={styles.identityLine}><span className={styles.eyebrow}>{ui("个人资料")}</span><span className={styles.status}><i />{user ? ui("已登录") : ui("访客空间")}</span></div>
         <h2 id="profile-heading">{user?.name || ui("从这里，开始你的故事")}</h2>
-        <p>{user ? <><Mail size={14} />{user.email}</> : ui("登录后，在不同设备上继续创作。")}</p>
+        <p>{user ? <><Mail size={14} />{user.email}</> : ui(space.creation_login_required === false ? "作品和世界保存在此浏览器空间。更换浏览器或清理网站数据前，请先下载备份。" : "登录后，在不同设备上继续创作。")}</p>
         {user && <div className={styles.profileActions}>
           <label className={styles.fileButton} aria-disabled={!!busy}><ImagePlus size={14} />{ui("更换头像")}<input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" disabled={!!busy} aria-label={ui("选择头像图片")} onChange={event => {
             const selected = event.target.files?.[0];
@@ -104,14 +104,14 @@ export function AccountSettings({ space, onUserChanged }: { space: StudioSpace; 
     <LanguageSettings />
     <div className={styles.columns}>
       <div className={styles.primaryColumn}>
-        <section id={user ? undefined : "account-login"} className={styles.panel} aria-labelledby="account-heading"><div className={styles.sectionHeading}><h2 id="account-heading">{user ? ui("账号资料") : ui("登录账号")}</h2><span>{user ? ui("管理你的个人身份") : ui("邮箱或 Google 均可登录")}</span></div>
+        {(user || space.creation_login_required !== false) && <section id={user ? undefined : "account-login"} className={styles.panel} aria-labelledby="account-heading"><div className={styles.sectionHeading}><h2 id="account-heading">{user ? ui("账号资料") : ui("登录账号")}</h2><span>{user ? ui("管理你的个人身份") : ui("邮箱或 Google 均可登录")}</span></div>
           {user ? <>
             <div className={styles.settingRow}><div><h3>{ui("昵称")}</h3><p>{ui("在 Plotloom 中显示的名字")}</p></div>{!editing && <button className={styles.textButton} disabled={!!busy} onClick={() => { setName(user.name); setEditing(true); }}><span className={styles.currentName}>{user.name}</span><Pencil size={14} /><span className={styles.srOnly}>{ui("编辑昵称")}</span></button>}</div>
             {editing && <form className={styles.nameForm} onSubmit={async event => { event.preventDefault(); if (await saveUser("name", { method: "PATCH", body: jsonBody({ name: name.trim() }) }, "昵称已保存")) setEditing(false); }}><label htmlFor="profile-name" className={styles.srOnly}>{ui("昵称")}</label><input id="profile-name" value={name} maxLength={80} required disabled={!!busy} onChange={event => setName(event.target.value)} /><div><button className={styles.primary} disabled={!!busy || !name.trim()}>{ui(busy === "name" ? "保存中…" : "保存昵称")}</button><button type="button" className={styles.textButton} disabled={!!busy} onClick={() => setEditing(false)}>{ui("取消")}</button></div></form>}
             <div className={styles.settingRow}><div><h3>{ui("邮箱地址")}</h3><p>{ui("用于账号识别与验证码登录")}</p></div><span className={styles.rowValue}>{user.email}</span></div>
             {ui(feedback("name"))}
           </> : <LoginForm />}
-        </section>
+        </section>}
         <section className={styles.panel} aria-labelledby="space-heading"><div className={styles.sectionHeading}><h2 id="space-heading">{ui("账号与空间")}</h2><span>{ui("让每个故事各有所属")}</span></div>
           <div className={styles.settingRow}><div><h3>{ui("空间编号")}</h3><p>{ui("此编号用于区分创作空间")}</p></div><button className={styles.copyButton} onClick={() => void run("copy", async () => { await navigator.clipboard.writeText(space.space_id); setCopied(true); }, "空间编号已复制")} disabled={!!busy} aria-label={ui("复制空间编号")}><code>{ui(space.space_id)}</code>{copied ? <Check size={14} /> : <Copy size={14} />}</button></div>
           <div className={styles.ownership}><span className={styles.ownershipIcon}><UserRound size={18} /></span><div><h3>{user ? ui("作品已归属于当前账号") : ui("当前为浏览器独立空间")}</h3><p>{user ? ui("作品、世界和生成任务仅此账号可见，在其他浏览器登录同一账号即可继续访问。") : ui("作品和世界保存在此浏览器空间。更换浏览器或清理网站数据前，请先下载备份。")}</p></div></div>
@@ -129,7 +129,7 @@ export function AccountSettings({ space, onUserChanged }: { space: StudioSpace; 
           {ui(feedback("recovery"))}
         </section>
       </div>
-      <aside className={styles.secondaryColumn} aria-label={ui("会员与创作服务")}><MembershipPanel signedIn={!!user} /><CreativeService /><Link className={styles.helpLink} href="/tutorial"><BookOpen size={17} /><span>{ui("创作教程与使用说明")}</span><ArrowUpRight size={15} /></Link></aside>
+      <aside className={styles.secondaryColumn} aria-label={ui("会员与创作服务")}>{space.creation_login_required !== false && <MembershipPanel signedIn={!!user} />}<CreativeService /><Link className={styles.helpLink} href="/tutorial"><BookOpen size={17} /><span>{ui("创作教程与使用说明")}</span><ArrowUpRight size={15} /></Link></aside>
     </div>
   </>;
 }
