@@ -11,7 +11,7 @@
 3. 发布器逐项核对提交、Linux/x64/Node24、代理地址、源码与产物SHA，并要求现有package/lock与新版本完全一致，才能复用旧release的node_modules。依赖有变时拒绝发布，应在独立构建环境准备完整对应依赖，而不是在生产机安装。
 4. 新版node_modules链接旧版已验证依赖，因此旧release及该依赖目录必须保留，不可清理。数据库备份/空闲队列/原子切换/旧数据与公开边界验证继续执行，失败保留数据并尝试回退程序。
 
-当前本节记录发布方式修正；实际上线版本与验收结果待完成后追加。
+本方式已用于2026-11-28的70e93807正式上线，详情见文末。
 
 ## 2026-11-03 历史发布目录清理完成
 
@@ -414,3 +414,15 @@ powershell -NoProfile -File .\tools\deploy_plotloom.ps1
 - 最终服务器185项后端、90项前端、lint／类型／webpack构建通过，空闲队列、备份、原子切换及源码／公开页／样例／管理边界通过，`DEPLOYMENT_OK`。独立核验数据库 quick_check 正常、八表记录与最终备份逐行一致、备份中2个账号均有永久 VIP，当前永久记录共2；三个专用服务及旧站 active。未调用模型、支付或邮件，没有通过本机应用／浏览器做视觉交互验收。
 - 公网 Google Pay 标识200且与发布源码一致；其SVG内容与Google官方原文件除CRLF→LF行尾外一致。访客会话200，支付选项返回 google_pay、available=false、月年价格及币种均空，访客 checkout 401；登录后 checkout 保持503由隔离回归验证。该标识不是付款按钮，支付商户、价格及真实扣款均未接入；新账号试用到期后暂无法购买。
 - 会员迁移已写入 shared/data；回滚仅在确认 current 和兼容性后切换程序并保留现有数据库，不能用旧备份覆盖新账号、作品或永久权益。旧1cda21e不执行会员限制，回滚会暂停会员制度，应优先使用兼容修复版本。
+
+
+### 2026-11-28 免登录体验与新模型正式部署
+
+- 目标 https://jubencn.onesay.top 。运行提交70e93807e595d5661596eb3af0c45d3ee5ffa18b，release `/opt/plotloom-cn/releases/20261128T113311Z-inspiration-70e93807`，previous `/opt/plotloom-cn/releases/20261104T100036Z-inspiration-172d36f1`；SQLite备份 `/opt/plotloom-cn/backups/studio-20261128T113311Z-inspiration.sqlite3`（0600），日志 `/tmp/plotloom-guest-20261128-prebuilt-final-publish.log`。
+- 完整源码ZIP SHA256 `19fe0a097eb4fc5760b47cdf8020e8c31bc66f80f8666543e6d39c248394809f`，Linux预构建 `b2e4263af9f528e32b38d33a340cd5f5ff0c3ac15642189af1bec3b203bae5df`，runner `6efb6f3690d1c97644500b9748cb4dfb196535f4f6fd1640c5518fdb6e606dd0`。本机Linux构建基于353092a；至70e93807仅改发布检查/记录，前端完整Git树与产物源文件SHA相同，元信息保留原构建提交。差异重建后源码及产物整包哈希一致。
+- 本机127前端/lint/webpack、11项产物安全/4项VIP截止回归通过；服务器188后端、公网页面/样例/下载/私有空间和管理边界、源文件与备份/账号/原永久权益检查通过，DEPLOYMENT_OK，最终发布28.797秒。所有安装与构建移到本机，生产使用MemoryMax512MiB/MemoryHigh384MiB的临时发布单元，仅导入预构建并复用相同锁文件的旧依赖。
+- **不得清理previous的node_modules或previous目录**：新release的node_modules链接该已验证依赖；旧源码同时是回滚基础。将来依赖升级须在独立Linux构建环境准备完整运行依赖，不在生产重新npm ci。
+- 最终私有审计 `/opt/plotloom-cn/backups/guest-20261128-live-audit.json` ok：原十表与备份全行相同22/15/50/0/18/34/3/0/2/2，SQLite正常、模型/登录配置哈希保持且密钥0600；其他33个原服务MainPID全部保持，旧站1948834未变。新API/worker/web PID2505868/2505869/2505870均active。
+- 公网两访客无需登录的独立空间、跨空间404/跨站403/旧空间409/无Cookie401通过；仅一次原创小说生成476字符、采纳/读回/备份完成，精确删除本轮QA作品和任务，访客空空间保留。朋友审稿未合入，无浏览器视觉或长篇质量验收。
+- 首次原流程在生产npm ci触发global OOM退出137，恢复后实核仍15GiB可用，非磁盘满；旧版未切换。轻量首轮因过时的“所有现有账号永久VIP”断言回滚，未覆盖数据；修正为尊重首次迁移截止及保留原权益后最终成功。没有重启整机、修改Nginx/systemd永久配置或其他项目。
+- 如需回滚，先确认current与备份情况，仅切回上述172d36f1并重启Plotloom三服务，保留shared/data，不能用旧数据库覆盖新作品。回滚会恢复原登录/会员限制，访客稿件仍留原独立空间，后续用兼容修复版本恢复访问。
