@@ -259,7 +259,8 @@ for base in ('http://127.0.0.1:3001', 'https://jubencn.onesay.top'):
     except HTTPError as error:
         assert error.code == 401
     with urlopen(base + '/api/backend/studio/session', timeout=30) as response:
-        assert json.load(response)['isolated']
+        session_info = json.load(response)
+        assert session_info['isolated']
     for path in ('/works?view=summary', '/worlds', '/history'):
         with urlopen(base + '/api/backend/studio' + path, timeout=30) as response:
             assert json.load(response)['items'] == []
@@ -314,7 +315,7 @@ for base in ('http://127.0.0.1:3001', 'https://jubencn.onesay.top'):
             assert error.code == 404, (path, error.code)
     with urlopen(base + '/api/backend/studio/status', timeout=30) as response:
         assert json.load(response)['llm_ready']
-    for path, payload, expected in (('/api/backend/studio/inspirations', b'{}', (401,)), ('/api/backend/llm/config', b'{}', (403,404,405)), ('/api/llm/config', b'{}', (403,404,405))):
+    for path, payload, expected in (('/api/backend/studio/inspirations', b'{}', (401,) if session_info.get('creation_login_required', True) else (422,)), ('/api/backend/llm/config', b'{}', (403,404,405)), ('/api/llm/config', b'{}', (403,404,405))):
         try:
             urlopen(Request(base + path, data=payload, headers={'Content-Type':'application/json'}), timeout=30)
             raise AssertionError('Unexpected route response: ' + path)
