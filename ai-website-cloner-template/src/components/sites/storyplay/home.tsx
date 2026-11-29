@@ -1,5 +1,4 @@
 "use client";
-import { RegionalGallery } from "./regional-gallery";
 import { usePreferences } from "@/lib/i18n/provider";
 import { useUI } from "@/lib/i18n/provider";
 
@@ -20,7 +19,6 @@ import { Header, SectionHeading } from "./shared";
 export function StoryplayHome() {
   const ui = useUI();
   const { market } = usePreferences();
-  const regional = market === "china" || market === "taiwan" || market === "arab";
   const gallery = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   useEffect(() => {
@@ -73,7 +71,7 @@ export function StoryplayHome() {
             <Link className="gold-button" href="/corpus">
               {ui(" 查看语料参考 ")}</Link>
           </header>
-          {regional ? <RegionalGallery market={market} /> : <div ref={gallery} className="poster-stage">
+          {<div ref={gallery} className="poster-stage">
             <div className="poster-grid" key={page}>
               {[
                 ...storyConcepts.slice(page * 5),
@@ -87,7 +85,7 @@ export function StoryplayHome() {
               ))}
             </div>
           </div>}
-          {!regional && <div className="gallery-paging">
+          {<div className="gallery-paging">
             <button
               className="paging-arrow"
               disabled={page === 0}

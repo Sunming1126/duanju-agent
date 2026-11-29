@@ -1041,3 +1041,24 @@ Google Pay 支付暂未开通。	Google Pay is not available yet.	Google Pay は
 导出与恢复	Export and restore	書き出しと復元	التصدير والاستعادة
 浏览器独立空间	Private browser spaces	ブラウザーごとの専用スペース	مساحات المتصفح المستقلة
 保存作品	Save your work	作品を保存	حفظ العمل
+连续性审稿	Continuity review	連続性チェック	مراجعة الاستمرارية
+收起连续性审稿	Close continuity review	連続性チェックを閉じる	إغلاق مراجعة الاستمرارية
+仅检查当前集中文正文中的道具交接与使用；不覆盖跨集、时间线或人物动机。	Checks supported prop transfers and use in this episode's Chinese text only; excludes other episodes, timelines and character motivations.	この回の中国語本文の小道具の受け渡しと使用のみを確認します。別の回、時系列、人物の動機は対象外です。	يفحص انتقال الأدوات واستخدامها في النص الصيني للحلقة الحالية فقط؛ ولا يشمل الحلقات الأخرى أو التسلسل الزمني أو دوافع الشخصيات.
+本地规则辅助检查，不调用模型，不改写或保存正文。疑点需人工确认。	Local rule-based assistance. No model calls, text changes or saves. Confirm findings manually.	ローカルルールによる補助確認です。モデル呼び出しや本文の変更・保存は行いません。指摘は手動で確認してください。	فحص محلي دون استدعاء النموذج أو تعديل النص أو حفظه. يجب تأكيد الملاحظات يدوياً.
+检查暂时失败，请重试；正文未改动。	Review failed. Retry; your text is unchanged.	確認に失敗しました。本文は変更されていません。再試行してください。	تعذر الفحص. أعد المحاولة؛ لم يتغير النص.
+样例正文	Sample text	サンプル本文	نص المثال
+单次检查最多 60000 字符，请分段检查。	Maximum 60000 characters per review. Check in sections.	1回の確認は60000文字までです。分割してください。	الحد الأقصى للفحص 60000 حرف. افحص النص على أجزاء.
+检查中…	Reviewing…	確認中…	جارٍ الفحص…
+检查	Check	確認	فحص
+导出报告	Export report	レポートを出力	تصدير التقرير
+正文已变化，待复核	Text changed. Review again.	本文が変更されました。再確認してください。	تغير النص. أعد الفحص.
+已识别事件	Recognized events	認識したイベント	الأحداث المعروفة
+道具	Props	小道具	الأدوات
+疑点	Findings	確認事項	ملاحظات
+未识别到支持的道具事件，不能据此判断连续性。	No supported prop events recognized; continuity cannot be assessed.	対応する小道具イベントが認識されず、連続性を判断できません。	لم يتم التعرف على أحداث أدوات مدعومة؛ لا يمكن تقييم الاستمرارية.
+已识别的道具事件中未发现疑点，不代表全文审查通过。	No findings in recognized events. This does not certify the full text.	認識したイベントに問題は見つかりませんでした。全文の確認完了を意味しません。	لا ملاحظات في الأحداث المعروفة. هذا لا يعني اجتياز النص بالكامل للمراجعة.
+使用早于取得，请核对场序。	Use precedes receipt. Check scene order.	取得前に使用しています。場面の順序を確認してください。	الاستخدام يسبق الاستلام. تحقق من ترتيب المشاهد.
+与已识别的持有者冲突，请核对交接。	Conflicts with the recognized holder. Check the transfer.	認識した所持者と矛盾しています。受け渡しを確認してください。	يتعارض مع الحائز المعروف. تحقق من انتقال الأداة.
+定位原句	Locate sentence	原文へ移動	الانتقال إلى الجملة
+定位交接原句	Locate transfer	受け渡しの原文へ移動	الانتقال إلى جملة الانتقال
+检查当前正文以生成报告。	Check the current text to create a report.	現在の本文を確認してレポートを作成します。	افحص النص الحالي لإنشاء تقرير.

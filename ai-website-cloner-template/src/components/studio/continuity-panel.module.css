@@ -1,0 +1,11 @@
+.panel { margin-top:24px;padding:24px;border:1px solid #514163;border-radius:14px;background:#17131d;color:#eee;overflow-wrap:anywhere; }
+.panel h2 { font-size:18px;margin-bottom:12px; }
+.panel p { line-height:1.7;margin:10px 0;color:#ccc; }
+.panel textarea { width:100%;min-height:200px;padding:14px;background:#111;color:#eee;border:1px solid #666;border-radius:8px; }
+.controls { display:flex;flex-wrap:wrap;gap:12px;margin:15px 0; }
+.panel button { padding:8px 14px;border:1px solid #8e6bba;border-radius:8px;background:#30233f;color:#fff;cursor:pointer; }
+.panel button:disabled { opacity:.45;cursor:default; }
+.panel button:focus-visible { outline:2px solid #e4ccff;outline-offset:3px; }
+.panel li { margin:16px 0;padding:12px;border:1px solid #5e475e;border-radius:8px; }
+.panel blockquote { margin:12px 0;white-space:pre-wrap; }
+@media(max-width:640px) { .panel { padding:14px; } }

@@ -66,7 +66,7 @@ for(const [locale,market] of [['zh-CN','china'],['zh-TW','china'],['en','global'
     const helpers=load('lib/studio/inspiration.ts');
     const project=load('lib/studio/project.ts');
     const draft=helpers.initialCreationDraft('novel',undefined,{locale,market});
-    const cases=[['components/sites/storyplay/home.tsx','StoryplayHome',{}],['components/studio/account-page.tsx','AccountSettings',{space:{space_id:'test',isolated:true,user:null},onUserChanged(){}}],['components/studio/navigation.tsx','StudioNav',{}],['components/studio/character-editor.tsx','CharacterEditor',{value:'',onChange(){}}],['components/studio/outline-editor.tsx','OutlineEditor',{value:'',type:'novel',units:3,onChange(){}}],['components/studio/manuscript-editor.tsx','ManuscriptEditor',{chapters:[],type:'novel',units:3,number:1,onChange(){},onNumber(){}}],['components/studio/corpus.tsx','CorpusWorkspace',{}],['components/studio/worlds.tsx','WorldWorkspace',{}],['components/studio/sample-library.tsx','SampleLibrary',{}],['components/studio/inspiration.tsx','Inspiration',{type:'novel',initialPrompt:'',onApply(){},onClose(){}}]];
+    const cases=[['components/studio/continuity-panel.tsx','default',{}],['components/sites/storyplay/home.tsx','StoryplayHome',{}],['components/studio/account-page.tsx','AccountSettings',{space:{space_id:'test',isolated:true,user:null},onUserChanged(){}}],['components/studio/navigation.tsx','StudioNav',{}],['components/studio/character-editor.tsx','CharacterEditor',{value:'',onChange(){}}],['components/studio/outline-editor.tsx','OutlineEditor',{value:'',type:'novel',units:3,onChange(){}}],['components/studio/manuscript-editor.tsx','ManuscriptEditor',{chapters:[],type:'novel',units:3,number:1,onChange(){},onNumber(){}}],['components/studio/corpus.tsx','CorpusWorkspace',{}],['components/studio/worlds.tsx','WorldWorkspace',{}],['components/studio/sample-library.tsx','SampleLibrary',{}],['components/studio/inspiration.tsx','Inspiration',{type:'novel',initialPrompt:'',onApply(){},onClose(){}}]];
     for(const kind of ['novel','short_drama']) {
       cases.push(['components/studio/work-form.tsx','WorkForm',{kind,mode:kind==='novel'?'小说创作':'剧本创作',worlds:[],onCreated(){},onClose(){}}]);
       cases.push(['components/studio/project-parameters.tsx','ProjectParameters',{type:kind,value:project.projectSettingsFromDraft(helpers.initialCreationDraft(kind,undefined,{locale,market})),worlds:[],sections:JSON.parse(readFileSync(new URL('../../third_party/storyforge/world-sections.json',import.meta.url),'utf8')),onChange(){},onWorldChange(){}}]);
@@ -271,7 +271,8 @@ for(const locale of ['zh-CN','zh-TW','en','ja-JP','ar']) {
       }
     }
     const html=render(load('components/sites/storyplay/home.tsx').StoryplayHome);
-    assert.match(html,/images\/regions\/taiwan.png/);
+    assert.equal((html.match(/class="poster concept-poster"/g) || []).length, 10);
+    assert.doesNotMatch(html,/class="regional-gallery"/);
     assert.doesNotMatch(html,/images\/regions\/china.png/);
     assert.equal(load('components/sites/storyplay/story-concepts.ts').conceptsForMarket('taiwan')[0].slug,'tw-rainy-arcade');
   });
